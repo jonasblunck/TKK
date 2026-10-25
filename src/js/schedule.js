@@ -161,6 +161,67 @@ function clearSchedule() {
     saveState();
 }
 
+const DUMMY_INSTRUCTOR_NAMES = [
+    'Alex', 'Maja', 'Oskar', 'Elin', 'Viktor', 'Sofia', 'Lukas', 'Nora',
+    'Erik', 'Hanna', 'Filip', 'Klara', 'Anton', 'Saga', 'Emil', 'Tilda'
+];
+const DUMMY_FOCUS_TOPICS = [
+    'Grading kihon & kata', 'Kumite drills', 'Kata Heian Shodan', 'Basic stances',
+    'Partner exercises', 'Footwork & distance', 'Free sparring', 'Flexibility & warm-up',
+    'Blocks & counters', 'Kata Bunkai'
+];
+const DUMMY_FEEDBACK_TOPICS = [
+    'Keep back straight', 'Faster hip rotation', 'Stronger kiai', 'Lower stance',
+    'Focus on timing', 'Breathing', ''
+];
+
+function pickRandom(list) {
+    return list[Math.floor(Math.random() * list.length)];
+}
+
+/**
+ * Fill the current month with random test data: adds random instructors
+ * (existing ones are kept) and assigns random instructors and focus to every
+ * non-cancelled class day. Does not save to localStorage.
+ * @returns {{instructorsAdded: number, daysFilled: number}}
+ */
+function createDummySchedule() {
+    const existingNames = new Set(state.instructors.map(i => i.name));
+    const available = DUMMY_INSTRUCTOR_NAMES.filter(n => !existingNames.has(n));
+    const dummyCount = Math.min(6, available.length);
+    const shuffled = [...available].sort(() => Math.random() - 0.5);
+    for (let i = 0; i < dummyCount; i++) {
+        state.instructors.push({ id: generateId(), name: shuffled[i], groups: [], availableDates: [] });
+    }
+
+    const instructorIds = state.instructors.map(i => i.id);
+    const year = state.currentYear;
+    const month = state.currentMonth;
+    const groups = getGroupsForMonth(month);
+    let daysFilled = 0;
+
+    if (instructorIds.length > 0) {
+        for (let day = 1; day <= getDaysInMonth(year, month); day++) {
+            const dateStr = formatDate(year, month, day);
+            if (!state.classDays.includes(new Date(year, month, day).getDay())) continue;
+            if (state.cancelledDays[dateStr]) continue;
+
+            const pool = [...instructorIds].sort(() => Math.random() - 0.5);
+            groups.forEach((group, idx) => {
+                assignInstructorWithoutRender(dateStr, group, pool[idx % pool.length]);
+                const slot = state.schedule[dateStr][group];
+                slot.description = pickRandom(DUMMY_FOCUS_TOPICS);
+                slot.feedbackPoints = pickRandom(DUMMY_FEEDBACK_TOPICS);
+            });
+            daysFilled++;
+        }
+    }
+
+    renderCalendar();
+    renderInstructorList();
+    return { instructorsAdded: dummyCount, daysFilled };
+}
+
 function assignInstructor(dateStr, group, instructorId) {
     if (!state.schedule[dateStr]) {
         state.schedule[dateStr] = {

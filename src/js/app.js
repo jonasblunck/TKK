@@ -140,6 +140,14 @@ document.addEventListener('DOMContentLoaded', () => {
         autoGenerateSchedule();
     });
     
+    // Create dummy schedule (test data)
+    document.getElementById('btnDummySchedule').addEventListener('click', () => {
+        if (confirm(`Fill ${MONTH_NAMES[state.currentMonth]} ${state.currentYear} with random test instructors and focus?\n\nThis overwrites existing assignments for this month (not saved until you click Save).`)) {
+            const { instructorsAdded, daysFilled } = createDummySchedule();
+            showToast(`Dummy schedule created (${instructorsAdded} instructors, ${daysFilled} days)`, 'success');
+        }
+    });
+    
     // Clear schedule
     document.getElementById('btnClearSchedule').addEventListener('click', () => {
         if (confirm(`Clear all data for ${MONTH_NAMES[state.currentMonth]} ${state.currentYear}?\n\nThis will remove all instructor assignments, class descriptions, and restore cancelled days.`)) {
@@ -149,6 +157,7 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // Export schedule as image
     document.getElementById('btnExport').addEventListener('click', exportScheduleAsImage);
+    document.getElementById('btnCopyTable').addEventListener('click', copyScheduleAsTable);
     document.getElementById('btnExportYes').addEventListener('click', handleExportWithFeedback);
     document.getElementById('btnExportNo').addEventListener('click', handleExportWithoutFeedback);
     document.getElementById('exportModal').addEventListener('click', (e) => {

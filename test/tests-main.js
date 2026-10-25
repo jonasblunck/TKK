@@ -43,6 +43,7 @@ async function runAllTests() {
     testAssistantInstructors();
     testSurplusInstructors();
     testExportFunctionality();
+    await TestRunner.runAsyncTests();
     
     // Print summary
     TestRunner.summary();

@@ -743,7 +743,7 @@ function renderViewOnlyAsImage() {
     
     html2canvas(calendarElement, {
         backgroundColor: '#ffffff',
-        scale: 3,
+        scale: Math.min(3, computeExportScale(calendarElement.scrollWidth, calendarElement.scrollHeight)),
         logging: false,
         windowWidth: 1200
     }).then(canvas => {

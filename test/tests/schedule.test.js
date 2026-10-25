@@ -92,6 +92,25 @@ function testClearSchedule() {
         TestRunner.assertTrue(state.cancelledDays['2025-02-05']);
     });
     
+    TestRunner.test('createDummySchedule adds instructors and fills class days', () => {
+        TestRunner.resetStateForTest();
+        state.currentMonth = 0;
+        state.currentYear = 2025;
+        state.classDays = [1, 4];
+        state.cancelledDays = { '2025-01-06': true };
+        const before = state.instructors.length;
+        
+        const result = createDummySchedule();
+        
+        TestRunner.assertEqual(state.instructors.length, before + result.instructorsAdded);
+        TestRunner.assertTrue(result.instructorsAdded > 0);
+        TestRunner.assertEqual(state.schedule['2025-01-06'], undefined);
+        const slot = state.schedule['2025-01-09'].beginners;
+        TestRunner.assertNotNull(getInstructorById(slot.instructorId));
+        TestRunner.assertTrue(slot.description.length > 0);
+        TestRunner.assertEqual(state.schedule['2025-01-07'], undefined);
+    });
+    
     window.renderCalendar = originalRenderCalendar;
     window.renderInstructorList = originalRenderInstructorList;
     window.showToast = originalShowToast;
