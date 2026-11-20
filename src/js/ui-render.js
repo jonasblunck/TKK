@@ -64,8 +64,8 @@ function renderCalendar() {
         const dayOfWeek = date.getDay();
         const dayName = DAY_NAMES[dayOfWeek];
         
-        // Skip days that aren't class days (unless showAllDays is enabled)
-        if (!state.showAllDays && !state.classDays.includes(dayOfWeek)) {
+        // Show recurring and individually added class days
+        if (!state.showAllDays && !isScheduledDay(dateStr)) {
             continue;
         }
         

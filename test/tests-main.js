@@ -32,6 +32,7 @@ async function runAllTests() {
     testInstructorManagement();
     testAssignmentLogic();
     testMergeLogic();
+    testAddScheduleDay();
     testCancelRestoreDay();
     testClearSchedule();
     testStatistics();

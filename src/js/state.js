@@ -33,6 +33,9 @@ const state = {
     
     // Cancelled days (holidays, repairs, etc.)
     cancelledDays: {},  // { 'YYYY-MM-DD': true }
+
+    // Extra class dates independent of the recurring weekday configuration
+    addedDays: {},  // { 'YYYY-MM-DD': true }
     
     // Modal state
     editingInstructorId: null,
@@ -57,15 +60,18 @@ function saveState() {
         schedule: state.schedule,
         classDays: state.classDays,
         cancelledDays: state.cancelledDays,
+        addedDays: state.addedDays,
         deletedDefaultIds: state.deletedDefaultIds
     };
     
     try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(dataToSave));
         showToast('Schedule saved!', 'success');
+        return true;
     } catch (e) {
         console.error('Failed to save state:', e);
         showToast('Failed to save - storage may be full', 'error');
+        return false;
     }
 }
 
@@ -95,6 +101,7 @@ function loadState() {
             if (data.schedule) state.schedule = data.schedule;
             if (data.classDays) state.classDays = data.classDays;
             if (data.cancelledDays) state.cancelledDays = data.cancelledDays;
+            state.addedDays = data.addedDays || {};
             
             console.log('State loaded from localStorage');
         }

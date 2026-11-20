@@ -2,6 +2,24 @@
 // MODAL FUNCTIONS
 // ============================================
 
+function openAddDayModal() {
+    const dates = getScheduleDaysForMonth();
+    const select = document.getElementById('scheduleDay');
+    document.getElementById('addDayTitle').textContent =
+        `Add a day - ${MONTH_NAMES[state.currentMonth]} ${state.currentYear}`;
+    select.innerHTML = '<option value="">Select a day</option>' + dates.map(dateStr => {
+        const [year, month, day] = dateStr.split('-').map(Number);
+        const dayName = DAY_NAMES[new Date(year, month - 1, day).getDay()];
+        return `<option value="${dateStr}">${dayName} ${day}</option>`;
+    }).join('');
+    document.getElementById('addDayModal').classList.add('active');
+    select.focus();
+}
+
+function closeAddDayModal() {
+    document.getElementById('addDayModal').classList.remove('active');
+}
+
 function renderGroupCheckboxes(selectedGroups = []) {
     const month = parseInt(state.currentMonth, 10);
     const groups = getGroupsForMonth(month);
@@ -181,16 +199,7 @@ function calculateStats() {
     
     for (let day = 1; day <= daysInMonth; day++) {
         const dateStr = formatDate(year, month, day);
-        const date = new Date(year, month, day);
-        const dayOfWeek = date.getDay();
-        
-        // Skip days that aren't class days
-        if (!state.classDays.includes(dayOfWeek)) {
-            continue;
-        }
-        
-        // Skip cancelled days
-        if (state.cancelledDays[dateStr]) {
+        if (!isScheduledDay(dateStr)) {
             continue;
         }
         

@@ -18,6 +18,22 @@ function getFirstDayOfMonth(year, month) {
     return new Date(year, month, 1).getDay();
 }
 
+function isScheduledDay(dateStr) {
+    const [year, month, day] = dateStr.split('-').map(Number);
+    const dayOfWeek = new Date(year, month - 1, day).getDay();
+    return !state.cancelledDays[dateStr] &&
+        (state.classDays.includes(dayOfWeek) || !!state.addedDays[dateStr]);
+}
+
+function getScheduleDaysForMonth() {
+    const dates = [];
+    for (let day = 1; day <= getDaysInMonth(state.currentYear, state.currentMonth); day++) {
+        const dateStr = formatDate(state.currentYear, state.currentMonth, day);
+        dates.push(dateStr);
+    }
+    return dates;
+}
+
 let toastTimer = null;
 
 function showToast(message, type = 'success', durationMs = 3000) {
@@ -143,7 +159,7 @@ function buildScheduleTable(options = {}) {
     for (let day = 1; day <= getDaysInMonth(year, month); day++) {
         const dateStr = formatDate(year, month, day);
         const dayOfWeek = new Date(year, month, day).getDay();
-        if (!state.showAllDays && !state.classDays.includes(dayOfWeek)) continue;
+        if (!state.showAllDays && !isScheduledDay(dateStr)) continue;
         if (state.cancelledDays[dateStr]) continue;
 
         const dateLabel = `${DAY_NAMES[dayOfWeek]} ${day}`;

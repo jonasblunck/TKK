@@ -224,6 +224,19 @@ function testExportFunctionality() {
         TestRunner.assertTrue(!withoutFeedback.html.includes('Lower stance'));
     });
     
+    TestRunner.test('buildScheduleTable includes added days and excludes cancelled added days', () => {
+        TestRunner.resetStateForTest();
+        state.classDays = [1];
+        state.addedDays = { '2025-01-07': true, '2025-01-08': true };
+        state.cancelledDays = { '2025-01-08': true };
+        const table = buildScheduleTable();
+        TestRunner.assertEqual(table.rows, 5);
+        TestRunner.assertTrue(table.html.includes('Tue 7'));
+        TestRunner.assertTrue(table.text.includes('Tue 7'));
+        TestRunner.assertFalse(table.text.includes('Wed 8'));
+        TestRunner.assertFalse(table.text.includes('Tue 14'));
+    });
+
     TestRunner.test('buildScheduleTable labels merged classes and skips the merged-away column', () => {
         TestRunner.resetStateForTest();
         state.currentMonth = 0; // January: beginners / children / adults

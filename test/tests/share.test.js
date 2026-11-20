@@ -165,6 +165,22 @@ function testShareLink() {
         TestRunner.assertTrue(restored.cancelledDays['2025-06-15']);
     });
     
+    TestRunner.test('shared schedules preserve empty added days for the current month only', () => {
+        TestRunner.resetStateForTest();
+        state.addedDays = { '2025-01-07': true, '2025-01-08': true, '2025-02-04': true };
+        state.cancelledDays['2025-01-08'] = true;
+        const compact = encodeCompactState(getShareableState());
+        TestRunner.assertDeepEqual(compact.a, [7, 8]);
+        const restored = decodeCompactState(compact);
+        TestRunner.assertDeepEqual(restored.addedDays, { '2025-01-07': true, '2025-01-08': true });
+        applySharedState({ ...restored, viewOnly: false });
+        TestRunner.assertTrue(isScheduledDay('2025-01-07'));
+        TestRunner.assertFalse(isScheduledDay('2025-01-08'));
+        delete compact.a;
+        applySharedState({ ...decodeCompactState(compact), viewOnly: false });
+        TestRunner.assertDeepEqual(state.addedDays, {});
+    });
+
     TestRunner.test('compact encoding handles empty schedule', () => {
         TestRunner.resetStateForTest();
         state.currentMonth = 5;

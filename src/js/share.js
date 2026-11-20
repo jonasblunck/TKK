@@ -418,6 +418,13 @@ function getShareableState() {
             monthCancelledDays[dateStr] = state.cancelledDays[dateStr];
         }
     }
+
+    const monthAddedDays = {};
+    for (const dateStr in state.addedDays) {
+        if (dateStr.startsWith(monthPrefix)) {
+            monthAddedDays[dateStr] = state.addedDays[dateStr];
+        }
+    }
     
     // Only include instructors that are assigned in this month's schedule
     const assignedInstructorIds = new Set();
@@ -446,6 +453,7 @@ function getShareableState() {
         schedule: monthSchedule,
         classDays: state.classDays,
         cancelledDays: monthCancelledDays,
+        addedDays: monthAddedDays,
         viewOnly: true
     };
 }
@@ -457,7 +465,7 @@ const GROUP_KEY_REVERSE = { b: 'beginners', c: 'children', a: 'adults', k: 'kids
 /**
  * Encode shareable state into a compact format (v2).
  * 
- * Format: { v:2, m, y, i:[[id,name],...], s:[[day,{group:val}],...], d:[classDays], c:[cancelledDays], vo:true }
+ * Format: { v:2, m, y, i:[[id,name],...], s:[[day,{group:val}],...], d:[classDays], c:[cancelledDays], a:[addedDays], vo:true }
  * 
  * Group values:
  *   - number: instructor index only
@@ -466,7 +474,7 @@ const GROUP_KEY_REVERSE = { b: 'beginners', c: 'children', a: 'adults', k: 'kids
  *   - [idx, desc, [assistantIdx, ...]]: instructor + description + assistants
  */
 function encodeCompactState(shareableState) {
-    const { month, year, instructors, schedule, classDays, cancelledDays } = shareableState;
+    const { month, year, instructors, schedule, classDays, cancelledDays, addedDays = {} } = shareableState;
     
     // Build instructor index: id -> index
     const idToIdx = {};
@@ -519,6 +527,10 @@ function encodeCompactState(shareableState) {
     
     const compact = { v: 2, m: month, y: year, i: compactInstructors, s: compactSchedule, d: classDays };
     if (compactCancelled.length > 0) compact.c = compactCancelled;
+    const compactAdded = Object.keys(addedDays)
+        .map(dateStr => parseInt(dateStr.split('-')[2], 10))
+        .sort((a, b) => a - b);
+    if (compactAdded.length > 0) compact.a = compactAdded;
     compact.vo = true;
     
     return compact;
@@ -582,10 +594,16 @@ function decodeCompactState(compact) {
         }
     }
     
+    const addedDays = {};
+    for (const day of compact.a || []) {
+        addedDays[`${year}-${monthStr}-${String(day).padStart(2, '0')}`] = true;
+    }
+
     return {
         month, year, instructors, schedule,
         classDays: compact.d || [],
         cancelledDays,
+        addedDays,
         viewOnly: !!compact.vo
     };
 }
@@ -688,6 +706,7 @@ function applySharedState(data) {
     if (data.cancelledDays && typeof data.cancelledDays === 'object') {
         state.cancelledDays = data.cancelledDays;
     }
+    state.addedDays = data.addedDays || {};
     
     if (data.viewOnly) {
         isViewOnlyMode = true;

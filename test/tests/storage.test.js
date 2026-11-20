@@ -63,6 +63,66 @@ function testStorage() {
         TestRunner.assertTrue(state.cancelledDays['2025-06-15'] === true);
     });
     
+    TestRunner.test('added days save immediately and survive loading with their assignments', () => {
+        TestRunner.resetStateForTest();
+        addScheduleDay('2025-01-07');
+        state.schedule['2025-01-08'] = {
+            beginners: { instructorId: 'a', description: 'Extra training' }
+        };
+        addScheduleDay('2025-01-08');
+        state.currentMonth = 1;
+        addScheduleDay('2025-02-04');
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        const expectedDays = { '2025-01-07': true, '2025-01-08': true, '2025-02-04': true };
+        TestRunner.assertDeepEqual(saved.addedDays, expectedDays);
+        TestRunner.resetStateForTest();
+        loadState();
+        TestRunner.assertDeepEqual(state.addedDays, expectedDays);
+        TestRunner.assertTrue(isScheduledDay('2025-01-07'));
+        TestRunner.assertEqual(state.schedule['2025-01-08'].beginners.description, 'Extra training');
+    });
+
+    TestRunner.test('failed day saves report failure and preserve state for new, cancelled and existing dates', () => {
+        TestRunner.resetStateForTest();
+        state.addedDays['2025-01-08'] = true;
+        state.cancelledDays['2025-01-08'] = true;
+        state.schedule['2025-01-08'] = { beginners: { instructorId: 'a', description: 'Preserved' } };
+        saveState();
+        const saved = localStorage.getItem(STORAGE_KEY);
+        const previousState = JSON.stringify({
+            addedDays: state.addedDays, cancelledDays: state.cancelledDays, schedule: state.schedule
+        });
+        const originalSetItem = Storage.prototype.setItem;
+        Storage.prototype.setItem = () => {
+            throw new DOMException('Storage full', 'QuotaExceededError');
+        };
+        try {
+            for (const date of ['2025-01-07', '2025-01-08', '2025-01-06']) {
+                TestRunner.assertFalse(addScheduleDay(date), 'Failed save must not report success.');
+                TestRunner.assertEqual(JSON.stringify({
+                    addedDays: state.addedDays, cancelledDays: state.cancelledDays, schedule: state.schedule
+                }), previousState);
+                TestRunner.assertEqual(localStorage.getItem(STORAGE_KEY), saved);
+            }
+        } finally {
+            Storage.prototype.setItem = originalSetItem;
+        }
+        TestRunner.assertTrue(addScheduleDay('2025-01-08'));
+        TestRunner.assertEqual(state.cancelledDays['2025-01-08'], undefined);
+        TestRunner.resetStateForTest();
+        loadState();
+        TestRunner.assertTrue(isScheduledDay('2025-01-08'));
+        TestRunner.assertEqual(state.schedule['2025-01-08'].beginners.description, 'Preserved');
+    });
+
+    TestRunner.test('older saved schedules load without added days', () => {
+        state.addedDays = { '2025-01-07': true };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ schedule: {}, classDays: [1, 4, 6] }));
+        loadState();
+        TestRunner.assertDeepEqual(state.addedDays, {});
+        TestRunner.assertFalse(isScheduledDay('2025-01-07'));
+    });
+
     TestRunner.test('loadState handles empty localStorage', () => {
         localStorage.removeItem('tkkState');
         

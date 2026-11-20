@@ -112,6 +112,7 @@ const TestRunner = {
             currentYear: state.currentYear,
             classDays: state.classDays,
             cancelledDays: state.cancelledDays,
+            addedDays: state.addedDays,
             showAllDays: state.showAllDays
         }));
     },
@@ -124,6 +125,7 @@ const TestRunner = {
             state.currentYear = this.originalState.currentYear;
             state.classDays = this.originalState.classDays;
             state.cancelledDays = this.originalState.cancelledDays;
+            state.addedDays = this.originalState.addedDays;
             state.showAllDays = this.originalState.showAllDays;
         }
     },
@@ -133,6 +135,7 @@ const TestRunner = {
         state.instructors = [];
         state.schedule = {};
         state.cancelledDays = {};
+        state.addedDays = {};
         state.currentMonth = 0; // January
         state.currentYear = 2025;
         state.classDays = [1, 4, 6]; // Mon, Thu, Sat

@@ -4,7 +4,7 @@
  * Run with: node test/run-tests.js
  */
 
-const { chromium } = require('playwright');
+const { chromium, expect } = require('playwright/test');
 const path = require('path');
 
 async function runUnitTests(browser) {
@@ -113,11 +113,145 @@ async function testShortenerDirectRedirect(browser) {
     return true;
 }
 
+async function testAddDayPersistence(browser) {
+    console.log('\n📅 Integration: Add a day and reload persistence...\n');
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    const pageErrors = [];
+    page.on('pageerror', error => pageErrors.push(error.message));
+    try {
+        // This test needs no CDN libraries or external services.
+        await page.route('https://**/*', route => route.abort());
+        await page.goto(`file://${path.join(__dirname, '../src/index.html')}`);
+        await page.evaluate(() => {
+            state.currentYear = 2025;
+            state.currentMonth = 0;
+            renderCalendar();
+        });
+        await expect(page.locator('[data-date="2025-01-07"][data-group]')).toHaveCount(0);
+        await page.locator('#btnActionsDropdown').click();
+        await page.locator('#btnAddDay').click();
+        await expect(page.locator('#addDayTitle')).toHaveText('Add a day - January 2025');
+        await expect(page.locator('#scheduleDay option[value="2025-01-06"]')).toHaveCount(1);
+        await expect(page.locator('#scheduleDay option[value]:not([value=""])')).toHaveCount(31);
+        await page.locator('#scheduleDay').selectOption('2025-01-07');
+        await page.locator('#btnConfirmAddDay').click();
+        await expect(page.locator('#addDayModal')).not.toHaveClass(/active/);
+        await expect(page.locator('[data-date="2025-01-07"][data-group]')).toHaveCount(3);
+
+        await page.locator('#btnActionsDropdown').click();
+        await page.locator('#btnAddDay').click();
+        await expect(page.locator('#scheduleDay option[value="2025-01-07"]')).toHaveCount(1);
+        await page.locator('#scheduleDay').selectOption('2025-01-08');
+        await page.locator('#btnConfirmAddDay').click();
+        await page.reload();
+        await page.evaluate(() => {
+            state.currentYear = 2025;
+            state.currentMonth = 0;
+            renderCalendar();
+        });
+        await expect(page.locator('#toggleAllDays')).not.toBeChecked();
+        for (const date of ['2025-01-07', '2025-01-08']) {
+            await expect(page.locator(`[data-date="${date}"][data-group]`)).toHaveCount(3);
+        }
+        await expect(page.locator('[data-date="2025-01-14"][data-group]')).toHaveCount(0);
+        const storedDays = await page.evaluate(() => JSON.parse(localStorage.getItem(STORAGE_KEY)).addedDays);
+        expect(storedDays).toEqual({ '2025-01-07': true, '2025-01-08': true });
+
+        await page.locator('#btnActionsDropdown').click();
+        await page.locator('#btnAddDay').click();
+        await page.locator('#scheduleDay').selectOption('2025-01-10');
+        await page.locator('#btnCancelAddDay').click();
+        await expect(page.locator('[data-date="2025-01-10"][data-group]')).toHaveCount(0);
+        await page.evaluate(() => {
+            state.classDays = [0, 1, 2, 3, 4, 5, 6];
+            state.schedule['2025-01-06'] = {
+                beginners: { instructorId: null, description: 'Preserved class focus' }
+            };
+            renderCalendar();
+            // Simulate a missing calendar row while its schedule data still exists.
+            document.querySelectorAll('[data-date="2025-01-06"][data-group]').forEach(cell => cell.remove());
+        });
+        await expect(page.locator('[data-date="2025-01-06"][data-group]')).toHaveCount(0);
+        await page.locator('#btnActionsDropdown').click();
+        await page.locator('#btnAddDay').click();
+        await expect(page.locator('#scheduleDay option[value]:not([value=""])')).toHaveCount(31);
+        await page.locator('#scheduleDay').selectOption('2025-01-06');
+        await page.locator('#btnConfirmAddDay').click();
+        await expect(page.locator('[data-date="2025-01-06"][data-group]')).toHaveCount(3);
+        await expect(page.locator('[data-date="2025-01-06"][data-group="beginners"]')).toContainText('Preserved class focus');
+        await page.locator('#btnActionsDropdown').click();
+        await page.locator('#btnAddDay').click();
+        await page.locator('#scheduleDay').selectOption('2025-01-06');
+        await page.locator('#btnConfirmAddDay').click();
+        await expect(page.locator('[data-date="2025-01-06"][data-group]')).toHaveCount(3);
+        expect(pageErrors).toEqual([]);
+        console.log('  ✅ Added days survive reload; picker lists every date and existing dates can be re-added');
+        return true;
+    } catch (error) {
+        console.error('  ❌ Add a day integration failed:', error);
+        return false;
+    } finally {
+        await context.close();
+    }
+}
+
+async function testAddDaySaveFailure(browser) {
+    console.log('\n📅 Integration: Add a day storage failure and retry...\n');
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    try {
+        await page.route('https://**/*', route => route.abort());
+        await page.goto(`file://${path.join(__dirname, '../src/index.html')}`);
+        await page.evaluate(() => {
+            state.currentYear = 2025;
+            state.currentMonth = 0;
+            saveState();
+            renderCalendar();
+            window.savedSetItem = Storage.prototype.setItem;
+            Storage.prototype.setItem = () => {
+                throw new DOMException('Storage full', 'QuotaExceededError');
+            };
+        });
+        await page.locator('#btnActionsDropdown').click();
+        await page.locator('#btnAddDay').click();
+        await page.locator('#scheduleDay').selectOption('2025-01-07');
+        await page.locator('#btnConfirmAddDay').click();
+        await expect(page.locator('#addDayModal')).toHaveClass(/active/);
+        await expect(page.locator('#toast')).toHaveText('Failed to save - storage may be full');
+        await expect(page.locator('[data-date="2025-01-07"][data-group]')).toHaveCount(0);
+        expect(await page.evaluate(() => JSON.parse(localStorage.getItem(STORAGE_KEY)).addedDays)).toEqual({});
+        await page.evaluate(() => {
+            Storage.prototype.setItem = window.savedSetItem;
+            delete window.savedSetItem;
+        });
+        await page.locator('#btnConfirmAddDay').click();
+        await expect(page.locator('#addDayModal')).not.toHaveClass(/active/);
+        await expect(page.locator('[data-date="2025-01-07"][data-group]')).toHaveCount(3);
+        await page.reload();
+        await page.evaluate(() => {
+            state.currentYear = 2025;
+            state.currentMonth = 0;
+            renderCalendar();
+        });
+        await expect(page.locator('[data-date="2025-01-07"][data-group]')).toHaveCount(3);
+        console.log('  ✅ Failed save keeps picker open and calendar unchanged; retry survives reload');
+        return true;
+    } catch (error) {
+        console.error('  ❌ Add a day save failure integration failed:', error);
+        return false;
+    } finally {
+        await context.close();
+    }
+}
+
 async function runTests() {
     const browser = await chromium.launch({ headless: true });
     let allPassed = true;
 
     allPassed = await runUnitTests(browser) && allPassed;
+    allPassed = await testAddDayPersistence(browser) && allPassed;
+    allPassed = await testAddDaySaveFailure(browser) && allPassed;
     allPassed = await testShortenerDirectRedirect(browser) && allPassed;
 
     await browser.close();

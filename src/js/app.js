@@ -150,7 +150,7 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // Clear schedule
     document.getElementById('btnClearSchedule').addEventListener('click', () => {
-        if (confirm(`Clear all data for ${MONTH_NAMES[state.currentMonth]} ${state.currentYear}?\n\nThis will remove all instructor assignments, class descriptions, and restore cancelled days.`)) {
+        if (confirm(`Clear all data for ${MONTH_NAMES[state.currentMonth]} ${state.currentYear}?\n\nThis will remove all instructor assignments, class descriptions, added days, and restore cancelled days.`)) {
             clearSchedule();
         }
     });
@@ -209,6 +209,18 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.target.classList.contains('modal-overlay')) closeClassDaysModal();
     });
     
+    document.getElementById('btnAddDay').addEventListener('click', openAddDayModal);
+    document.getElementById('btnCancelAddDay').addEventListener('click', closeAddDayModal);
+    document.getElementById('addDayModal').addEventListener('click', (e) => {
+        if (e.target.classList.contains('modal-overlay')) closeAddDayModal();
+    });
+    document.getElementById('addDayForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (addScheduleDay(document.getElementById('scheduleDay').value)) {
+            closeAddDayModal();
+        }
+    });
+
     // Show all days toggle
     document.getElementById('toggleAllDays').addEventListener('change', (e) => {
         state.showAllDays = e.target.checked;

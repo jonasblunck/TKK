@@ -785,7 +785,8 @@
             font-weight: 500;
         }
 
-        .form-group input[type="text"] {
+        .form-group input[type="text"],
+        .form-group select {
             width: 100%;
             padding: 10px 12px;
             border: 1px solid #ddd;
@@ -960,6 +961,7 @@
                         <label class="dropdown-item" style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
                             <input type="checkbox" id="toggleAllDays"> Show all days
                         </label>
+                        <button class="dropdown-item" id="btnAddDay">➕ Add a day</button>
                         <div class="dropdown-divider"></div>
                         <button class="dropdown-item" id="btnClearSchedule">🗑️ Clear Schedule</button>
                         <div class="dropdown-divider"></div>
@@ -996,6 +998,23 @@
                 <!-- Calendar will be rendered here -->
             </div>
         </main>
+    </div>
+
+    <!-- Add Day Modal -->
+    <div class="modal-overlay" id="addDayModal">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="addDayTitle">
+            <h2 id="addDayTitle">Add a day</h2>
+            <form id="addDayForm">
+                <div class="form-group">
+                    <label for="scheduleDay">Days in this month</label>
+                    <select id="scheduleDay" required></select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="btnCancelAddDay">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="btnConfirmAddDay">Add a day</button>
+                </div>
+            </form>
+        </div>
     </div>
 
     <!-- Add/Edit Instructor Modal -->
@@ -1202,6 +1221,7 @@
                         <li><strong>Class Days (📅):</strong> Configure which days of the week have classes.</li>
                         <li><strong>Cancel Days:</strong> Right-click on a date to cancel/restore that day.</li>
                         <li><strong>Show All Days:</strong> Toggle to display all days or only class days.</li>
+                        <li><strong>Add a Day:</strong> Use Actions to select an extra date in the current month (or restore a cancelled date). Added days are saved immediately.</li>
                     </ul>
                 </section>
                 

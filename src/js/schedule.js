@@ -31,11 +31,8 @@ function autoGenerateSchedule() {
     const classDaysToSchedule = [];
     for (let day = 1; day <= daysInMonth; day++) {
         const dateStr = formatDate(year, month, day);
-        const date = new Date(year, month, day);
-        const dayOfWeek = date.getDay();
-        
         // Only schedule actual class days that aren't cancelled
-        if (state.classDays.includes(dayOfWeek) && !state.cancelledDays[dateStr]) {
+        if (isScheduledDay(dateStr)) {
             classDaysToSchedule.push({ day, dateStr });
         }
     }
@@ -155,6 +152,7 @@ function clearSchedule() {
         
         // Restore any cancelled days for this month
         delete state.cancelledDays[dateStr];
+        delete state.addedDays[dateStr];
     }
     
     renderCalendar();
@@ -203,8 +201,7 @@ function createDummySchedule() {
     if (instructorIds.length > 0) {
         for (let day = 1; day <= getDaysInMonth(year, month); day++) {
             const dateStr = formatDate(year, month, day);
-            if (!state.classDays.includes(new Date(year, month, day).getDay())) continue;
-            if (state.cancelledDays[dateStr]) continue;
+            if (!isScheduledDay(dateStr)) continue;
 
             const pool = [...instructorIds].sort(() => Math.random() - 0.5);
             groups.forEach((group, idx) => {
@@ -517,6 +514,27 @@ function getMergedGroupLabel(dateStr, group) {
 // ============================================
 // CANCEL/RESTORE DAYS
 // ============================================
+
+function addScheduleDay(dateStr) {
+    if (!getScheduleDaysForMonth().includes(dateStr)) {
+        showToast('Please select a day in this month', 'error');
+        return false;
+    }
+
+    const previousAdded = state.addedDays[dateStr];
+    const previousCancelled = state.cancelledDays[dateStr];
+    state.addedDays[dateStr] = true;
+    delete state.cancelledDays[dateStr];
+    if (!saveState()) {
+        if (previousAdded === undefined) delete state.addedDays[dateStr];
+        else state.addedDays[dateStr] = previousAdded;
+        if (previousCancelled === undefined) delete state.cancelledDays[dateStr];
+        else state.cancelledDays[dateStr] = previousCancelled;
+        return false;
+    }
+    renderCalendar();
+    return true;
+}
 
 function cancelDay(dateStr) {
     state.cancelledDays[dateStr] = true;
