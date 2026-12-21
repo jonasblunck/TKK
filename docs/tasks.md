@@ -92,7 +92,7 @@
     - **Started**: TBD
     - **Completed**: TBD
     - **Duration**: TBD
-  - [ ] 3.3 Generate calendar grid dynamically: rows = days of month, columns = Beginners/Intermediate/Advanced
+  - [ ] 3.3 Generate calendar grid dynamically: rows = days of month, columns = groups configured for the selected month
     - **Started**: TBD
     - **Completed**: TBD
     - **Duration**: TBD

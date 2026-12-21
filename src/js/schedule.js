@@ -394,8 +394,9 @@ function getMergeMap(dateStr) {
             continue;
         }
         if (mergeToken === 'all') {
-            addMerge('beginners', 'children');
-            addMerge('beginners', 'adults');
+            for (const group of getGroupsForDate(dateStr).slice(1)) {
+                addMerge('beginners', group);
+            }
             continue;
         }
         if (mergeToken === 'beg-kids') {

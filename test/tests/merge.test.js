@@ -21,45 +21,47 @@ function testMergeLogic() {
     });
     
     TestRunner.test('isGroupMerged detects beg-chi merge for children', () => {
-        setMerges('2025-01-07', ['beg-chi']);
-        const result = isGroupMerged('2025-01-07', 'children');
+        setMerges('2025-02-07', ['beg-chi']);
+        const result = isGroupMerged('2025-02-07', 'children');
         TestRunner.assertTrue(result.merged);
         TestRunner.assertEqual(result.primary, 'beginners');
     });
     
     TestRunner.test('isGroupMerged returns not merged for primary group', () => {
-        const result = isGroupMerged('2025-01-07', 'beginners');
+        const result = isGroupMerged('2025-02-07', 'beginners');
         TestRunner.assertFalse(result.merged);
     });
     
     TestRunner.test('isGroupMerged detects chi-adu merge for adults', () => {
-        setMerges('2025-01-08', ['chi-adu']);
-        const result = isGroupMerged('2025-01-08', 'adults');
+        setMerges('2025-02-08', ['chi-adu']);
+        const result = isGroupMerged('2025-02-08', 'adults');
         TestRunner.assertTrue(result.merged);
         TestRunner.assertEqual(result.primary, 'children');
     });
     
-    TestRunner.test('isGroupMerged detects all-merge for children and adults', () => {
+    TestRunner.test('isGroupMerged detects all-merge for January groups', () => {
         setMerges('2025-01-09', ['all']);
         
-        const childResult = isGroupMerged('2025-01-09', 'children');
-        TestRunner.assertTrue(childResult.merged);
-        TestRunner.assertEqual(childResult.primary, 'beginners');
+        const kidsResult = isGroupMerged('2025-01-09', 'kids');
+        TestRunner.assertTrue(kidsResult.merged);
+        TestRunner.assertEqual(kidsResult.primary, 'beginners');
         
-        const adultResult = isGroupMerged('2025-01-09', 'adults');
-        TestRunner.assertTrue(adultResult.merged);
-        TestRunner.assertEqual(adultResult.primary, 'beginners');
+        for (const group of ['redGreen', 'blueBlack']) {
+            const result = isGroupMerged('2025-01-09', group);
+            TestRunner.assertTrue(result.merged);
+            TestRunner.assertEqual(result.primary, 'beginners');
+        }
     });
     
     TestRunner.test('getMergeSpan returns correct span for all-merge', () => {
         setMerges('2025-01-10', ['all']);
-        TestRunner.assertEqual(getMergeSpan('2025-01-10', 'beginners'), 3);
+        TestRunner.assertEqual(getMergeSpan('2025-01-10', 'beginners'), 4);
     });
     
     TestRunner.test('getMergeSpan returns correct span for beg-chi', () => {
-        setMerges('2025-01-11', ['beg-chi']);
-        TestRunner.assertEqual(getMergeSpan('2025-01-11', 'beginners'), 2);
-        TestRunner.assertEqual(getMergeSpan('2025-01-11', 'adults'), 1);
+        setMerges('2025-02-11', ['beg-chi']);
+        TestRunner.assertEqual(getMergeSpan('2025-02-11', 'beginners'), 2);
+        TestRunner.assertEqual(getMergeSpan('2025-02-11', 'adults'), 1);
     });
     
     TestRunner.test('getMergeSpan returns 1 for non-merged groups', () => {
@@ -67,14 +69,14 @@ function testMergeLogic() {
     });
     
     TestRunner.test('getMergedGroupLabel returns correct label', () => {
-        setMerges('2025-01-13', ['all']);
-        TestRunner.assertEqual(getMergedGroupLabel('2025-01-13', 'beginners'), 'All Levels');
+        setMerges('2025-02-13', ['all']);
+        TestRunner.assertEqual(getMergedGroupLabel('2025-02-13', 'beginners'), 'All Levels');
         
-        setMerges('2025-01-14', ['beg-chi']);
-        TestRunner.assertEqual(getMergedGroupLabel('2025-01-14', 'beginners'), 'Beginners + Children');
+        setMerges('2025-02-14', ['beg-chi']);
+        TestRunner.assertEqual(getMergedGroupLabel('2025-02-14', 'beginners'), 'Beginners + Children');
         
-        setMerges('2025-01-15', ['chi-adu']);
-        TestRunner.assertEqual(getMergedGroupLabel('2025-01-15', 'children'), 'Children + Adults');
+        setMerges('2025-02-15', ['chi-adu']);
+        TestRunner.assertEqual(getMergedGroupLabel('2025-02-15', 'children'), 'Children + Adults');
     });
 
     TestRunner.test('isGroupMerged supports red-green merged with blue-black', () => {

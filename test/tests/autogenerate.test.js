@@ -83,7 +83,7 @@ function testAutogenerate() {
         state.classDays = [1, 4, 6];
         
         const allClassDays = getJanuary2025ClassDays();
-        addInstructor('Test Inst', ['beginners', 'children', 'adults'], allClassDays);
+        addInstructor('Test Inst', ['beginners', 'kids', 'redGreen', 'blueBlack'], allClassDays);
         
         // Cancel a specific day
         state.cancelledDays['2025-01-06'] = true;  // A Monday
@@ -96,8 +96,9 @@ function testAutogenerate() {
         TestRunner.assertTrue(
             cancelledSchedule === undefined || 
             (cancelledSchedule.beginners?.instructorId === null &&
-             cancelledSchedule.children?.instructorId === null &&
-             cancelledSchedule.adults?.instructorId === null)
+             cancelledSchedule.kids?.instructorId === null &&
+             cancelledSchedule.redGreen?.instructorId === null &&
+             cancelledSchedule.blueBlack?.instructorId === null)
         );
     });
     
