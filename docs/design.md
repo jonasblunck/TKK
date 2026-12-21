@@ -8,7 +8,7 @@
 
 ## 1. Introduction/Overview
 
-A single admin user needs to schedule instructors for training sessions across three skill-level groups (Beginners, Intermediate, Advanced). The app should auto-generate an optimal schedule based on instructor availability and group assignments, while allowing manual adjustments. The output is a calendar view that can be screen-captured for sharing.
+A single admin user needs to schedule instructors for training sessions across the skill-level groups configured for each month. January and August through December use Beginners, Kids, Red - Green, and Blue - Black; February through May use Beginners, Children, and Adults; June and July use Children and Adults. The app should auto-generate an optimal schedule based on instructor availability and group assignments, while allowing manual adjustments. The output is a calendar view that can be screen-captured for sharing.
 
 This is a **demo/prototype** - no authentication, no backend, session-only data storage.
 
@@ -159,9 +159,9 @@ This is a **demo/prototype** - no authentication, no backend, session-only data 
 
 6. The system must display all days of the selected month in the calendar
 
-7. The system must use three fixed groups: Beginners, Intermediate, Advanced
+7. The system must use the groups configured for the selected month: four groups in January and August-December, three groups in February-May, and two groups in June-July.
 
-8. All three groups run simultaneously each day (one time slot)
+8. All groups run simultaneously each day (one time slot)
 
 ### FR-3: Auto-Generation
 
@@ -381,7 +381,8 @@ Since this is a local demo, success is qualitative:
 
 | Constraint | Decision |
 |------------|----------|
-| Time slots per day | One slot - all three groups run simultaneously |
+| Groups per month | January and August-December: Beginners, Kids, Red - Green, Blue - Black; February-May: Beginners, Children, Adults; June-July: Children, Adults |
+| Time slots per day | One slot - all configured groups run simultaneously |
 | Instructor per day | One group max (cannot be in two places at once) |
 | Schedule duration | Monthly - user picks which month to plan |
 | Future persistence | Out of scope for MVP; consider local storage later |
