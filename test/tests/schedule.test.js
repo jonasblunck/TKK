@@ -95,7 +95,7 @@ function testAddScheduleDay() {
         const stats = calculateStats();
         TestRunner.assertEqual(stats.daysInMonth, 1);
         TestRunner.assertEqual(stats.totalAssignments, 1);
-        TestRunner.assertEqual(stats.unassignedSlots, 2);
+        TestRunner.assertEqual(stats.unassignedSlots, 3);
     });
 
     window.renderCalendar = originalRenderCalendar;

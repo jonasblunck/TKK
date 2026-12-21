@@ -204,9 +204,10 @@ function testExportFunctionality() {
         ];
         state.schedule['2025-01-06'] = {
             beginners: { instructorId: 'a', description: 'Kata & kihon', feedbackPoints: 'Lower stance', assistants: ['b'] },
-            children: { instructorId: null, description: '', feedbackPoints: '', assistants: [] },
-            adults: { instructorId: null, description: '', feedbackPoints: '', assistants: [] },
-            merges: ['beg-chi']
+            kids: { instructorId: null, description: '', feedbackPoints: '', assistants: [] },
+            redGreen: { instructorId: null, description: '', feedbackPoints: '', assistants: [] },
+            blueBlack: { instructorId: null, description: '', feedbackPoints: '', assistants: [] },
+            merges: ['beg-kids']
         };
         
         const withFeedback = buildScheduleTable({ includeFeedback: true });
@@ -239,27 +240,28 @@ function testExportFunctionality() {
 
     TestRunner.test('buildScheduleTable labels merged classes and skips the merged-away column', () => {
         TestRunner.resetStateForTest();
-        state.currentMonth = 0; // January: beginners / children / adults
+        state.currentMonth = 0; // January uses the four December groups
         state.currentYear = 2025;
         state.classDays = [1];
         state.cancelledDays = {};
         state.instructors = [{ id: 'a', name: 'Anna', groups: [], availableDates: [] }];
         state.schedule['2025-01-06'] = {
             beginners: { instructorId: 'a', description: '', feedbackPoints: '', assistants: [] },
-            children: { instructorId: null, description: '', feedbackPoints: '', assistants: [] },
-            adults: { instructorId: null, description: '', feedbackPoints: '', assistants: [] },
+            kids: { instructorId: null, description: '', feedbackPoints: '', assistants: [] },
+            redGreen: { instructorId: null, description: '', feedbackPoints: '', assistants: [] },
+            blueBlack: { instructorId: null, description: '', feedbackPoints: '', assistants: [] },
             merges: ['all']
         };
         
         const { html, text } = buildScheduleTable({ includeFeedback: true });
-        TestRunner.assertTrue(html.includes('colspan="3"'));
+        TestRunner.assertTrue(html.includes('colspan="4"'));
         TestRunner.assertTrue(html.includes('All Levels'));
         // Date + 1 merged cell on Jan 6: exactly 2 cells in that row
         const row = html.split('<tr>').find(r => r.includes('Mon 6'));
         TestRunner.assertEqual((row.match(/<td/g) || []).length, 2);
-        // Plain text keeps columns aligned (3 group columns + date = 4 tab-separated cells)
+        // Plain text keeps columns aligned (4 group columns + date = 5 tab-separated cells)
         const textRow = text.split('\n').find(r => r.startsWith('Mon 6'));
-        TestRunner.assertEqual(textRow.split('\t').length, 4);
+        TestRunner.assertEqual(textRow.split('\t').length, 5);
     });
     
     TestRunner.test('buildScheduleTable handles August groups and partial merges', () => {

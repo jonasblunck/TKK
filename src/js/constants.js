@@ -2,24 +2,24 @@
 // CONSTANTS
 // ============================================
 
-// Pre-August groups (January - July)
+// Groups used from February through May
 const ALL_GROUPS = ['beginners', 'children', 'adults'];
 const SUMMER_GROUPS = ['children', 'adults'];
 const SUMMER_MONTHS = [5, 6]; // June, July (0-indexed)
 
-// August onwards groups (August - December)
+// Groups used in January and from August through December
 const AUGUST_ONWARDS_GROUPS = ['beginners', 'kids', 'redGreen', 'blueBlack'];
 
 function getGroupsForMonth(month) {
-    // August (7) and onwards use new group structure
-    if (month >= 7) {
+    // January and August onwards use the four-group structure
+    if (month === 0 || month >= 7) {
         return AUGUST_ONWARDS_GROUPS;
     }
     // June-July use summer groups
     if (SUMMER_MONTHS.includes(month)) {
         return SUMMER_GROUPS;
     }
-    // January-May use all groups
+    // February-May use the regular groups
     return ALL_GROUPS;
 }
 

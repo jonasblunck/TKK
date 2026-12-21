@@ -83,7 +83,7 @@ function testAutogenerate() {
         state.classDays = [1, 4, 6];
         
         const allClassDays = getJanuary2025ClassDays();
-        addInstructor('Test Inst', ['beginners', 'children', 'adults'], allClassDays);
+        addInstructor('Test Inst', ['beginners', 'kids', 'redGreen', 'blueBlack'], allClassDays);
         
         // Cancel a specific day
         state.cancelledDays['2025-01-06'] = true;  // A Monday
@@ -96,8 +96,9 @@ function testAutogenerate() {
         TestRunner.assertTrue(
             cancelledSchedule === undefined || 
             (cancelledSchedule.beginners?.instructorId === null &&
-             cancelledSchedule.children?.instructorId === null &&
-             cancelledSchedule.adults?.instructorId === null)
+             cancelledSchedule.kids?.instructorId === null &&
+             cancelledSchedule.redGreen?.instructorId === null &&
+             cancelledSchedule.blueBlack?.instructorId === null)
         );
     });
     
@@ -136,9 +137,9 @@ function testAutogenerateAugustGroups() {
         TestRunner.assertDeepEqual(groups, ['beginners', 'kids', 'redGreen', 'blueBlack']);
     });
 
-    TestRunner.test('getGroupsForMonth returns pre-August groups for month 0', () => {
+    TestRunner.test('getGroupsForMonth returns four groups for January', () => {
         const groups = getGroupsForMonth(0);
-        TestRunner.assertDeepEqual(groups, ['beginners', 'children', 'adults']);
+        TestRunner.assertDeepEqual(groups, ['beginners', 'kids', 'redGreen', 'blueBlack']);
     });
 
     TestRunner.test('getGroupsForMonth returns summer groups for month 5 and 6', () => {
@@ -204,14 +205,14 @@ function testAutogenerateAugustGroups() {
         }
     });
 
-    TestRunner.test('generateSchedule for January uses pre-August groups', () => {
+    TestRunner.test('generateSchedule for January uses the four December groups', () => {
         TestRunner.resetStateForTest();
         state.currentMonth = 0;
         state.currentYear = 2025;
         state.classDays = [1];
 
         const mondays = ['2025-01-06', '2025-01-13', '2025-01-20', '2025-01-27'];
-        addInstructor('Jan Inst', ['beginners', 'children', 'adults'], mondays);
+        addInstructor('Jan Inst', ['beginners', 'kids', 'redGreen', 'blueBlack'], mondays);
 
         autoGenerateSchedule();
 
@@ -220,11 +221,11 @@ function testAutogenerateAugustGroups() {
         for (const dateStr of janDates) {
             const slot = state.schedule[dateStr];
             TestRunner.assertTrue('beginners' in slot, `${dateStr} missing beginners`);
-            TestRunner.assertTrue('children' in slot, `${dateStr} missing children`);
-            TestRunner.assertTrue('adults' in slot, `${dateStr} missing adults`);
-            TestRunner.assertFalse('kids' in slot, `${dateStr} should not have kids`);
-            TestRunner.assertFalse('redGreen' in slot, `${dateStr} should not have redGreen`);
-            TestRunner.assertFalse('blueBlack' in slot, `${dateStr} should not have blueBlack`);
+            TestRunner.assertTrue('kids' in slot, `${dateStr} missing kids`);
+            TestRunner.assertTrue('redGreen' in slot, `${dateStr} missing redGreen`);
+            TestRunner.assertTrue('blueBlack' in slot, `${dateStr} missing blueBlack`);
+            TestRunner.assertFalse('children' in slot, `${dateStr} should not have children`);
+            TestRunner.assertFalse('adults' in slot, `${dateStr} should not have adults`);
         }
     });
 

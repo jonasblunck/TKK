@@ -9,7 +9,7 @@ A simple, local scheduling app for assigning instructors to training groups.
 
 ## Features
 
-- **Add Instructors**: Enter name, select teachable groups (Beginners/Intermediate/Advanced), pick available dates
+- **Add Instructors**: Enter a name, select the groups available for the chosen month, and pick available dates
 - **Monthly Calendar**: View and navigate by month
 - **Add a Day**: Add individual dates without changing recurring class weekdays
 - **Auto-Generate**: One-click schedule generation respecting all constraints

@@ -137,7 +137,7 @@ async function testAddDayPersistence(browser) {
         await page.locator('#scheduleDay').selectOption('2025-01-07');
         await page.locator('#btnConfirmAddDay').click();
         await expect(page.locator('#addDayModal')).not.toHaveClass(/active/);
-        await expect(page.locator('[data-date="2025-01-07"][data-group]')).toHaveCount(3);
+        await expect(page.locator('[data-date="2025-01-07"][data-group]')).toHaveCount(4);
 
         await page.locator('#btnActionsDropdown').click();
         await page.locator('#btnAddDay').click();
@@ -152,7 +152,7 @@ async function testAddDayPersistence(browser) {
         });
         await expect(page.locator('#toggleAllDays')).not.toBeChecked();
         for (const date of ['2025-01-07', '2025-01-08']) {
-            await expect(page.locator(`[data-date="${date}"][data-group]`)).toHaveCount(3);
+            await expect(page.locator(`[data-date="${date}"][data-group]`)).toHaveCount(4);
         }
         await expect(page.locator('[data-date="2025-01-14"][data-group]')).toHaveCount(0);
         const storedDays = await page.evaluate(() => JSON.parse(localStorage.getItem(STORAGE_KEY)).addedDays);
@@ -178,13 +178,13 @@ async function testAddDayPersistence(browser) {
         await expect(page.locator('#scheduleDay option[value]:not([value=""])')).toHaveCount(31);
         await page.locator('#scheduleDay').selectOption('2025-01-06');
         await page.locator('#btnConfirmAddDay').click();
-        await expect(page.locator('[data-date="2025-01-06"][data-group]')).toHaveCount(3);
+        await expect(page.locator('[data-date="2025-01-06"][data-group]')).toHaveCount(4);
         await expect(page.locator('[data-date="2025-01-06"][data-group="beginners"]')).toContainText('Preserved class focus');
         await page.locator('#btnActionsDropdown').click();
         await page.locator('#btnAddDay').click();
         await page.locator('#scheduleDay').selectOption('2025-01-06');
         await page.locator('#btnConfirmAddDay').click();
-        await expect(page.locator('[data-date="2025-01-06"][data-group]')).toHaveCount(3);
+        await expect(page.locator('[data-date="2025-01-06"][data-group]')).toHaveCount(4);
         expect(pageErrors).toEqual([]);
         console.log('  ✅ Added days survive reload; picker lists every date and existing dates can be re-added');
         return true;
@@ -227,14 +227,14 @@ async function testAddDaySaveFailure(browser) {
         });
         await page.locator('#btnConfirmAddDay').click();
         await expect(page.locator('#addDayModal')).not.toHaveClass(/active/);
-        await expect(page.locator('[data-date="2025-01-07"][data-group]')).toHaveCount(3);
+        await expect(page.locator('[data-date="2025-01-07"][data-group]')).toHaveCount(4);
         await page.reload();
         await page.evaluate(() => {
             state.currentYear = 2025;
             state.currentMonth = 0;
             renderCalendar();
         });
-        await expect(page.locator('[data-date="2025-01-07"][data-group]')).toHaveCount(3);
+        await expect(page.locator('[data-date="2025-01-07"][data-group]')).toHaveCount(4);
         console.log('  ✅ Failed save keeps picker open and calendar unchanged; retry survives reload');
         return true;
     } catch (error) {
